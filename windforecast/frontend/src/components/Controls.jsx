@@ -1,7 +1,6 @@
 import React from "react";
-import DatePicker from "react-datepicker";
-import "react-datepicker/dist/react-datepicker.css";
 import { CalendarDays, Timer } from "lucide-react";
+import { fromInput, toInput } from "../utils/stats";
 
 const JAN_MIN = new Date("2024-01-01T00:00:00Z");
 const JAN_MAX = new Date("2024-01-31T23:30:00Z");
@@ -13,42 +12,15 @@ export default function Controls({
   return (
     <div style={styles.card}>
       <div style={styles.grid}>
-        {/* Start Time */}
-        <FieldWrap label="Start Time" icon={<CalendarDays size={14} />}>
-          <DatePicker
-            selected={startDate}
-            onChange={onStartChange}
-            showTimeSelect
-            timeFormat="HH:mm"
-            timeIntervals={30}
-            dateFormat="dd/MM/yyyy HH:mm"
-            minDate={JAN_MIN}
-            maxDate={endDate || JAN_MAX}
-            placeholderText="Select start..."
-            utcOffset={0}
-          />
-        </FieldWrap>
-
-        {/* End Time */}
-        <FieldWrap label="End Time" icon={<CalendarDays size={14} />}>
-          <DatePicker
-            selected={endDate}
-            onChange={onEndChange}
-            showTimeSelect
-            timeFormat="HH:mm"
-            timeIntervals={30}
-            dateFormat="dd/MM/yyyy HH:mm"
-            minDate={startDate || JAN_MIN}
-            maxDate={JAN_MAX}
-            placeholderText="Select end..."
-          />
-        </FieldWrap>
+        <TimeField label="Start time (UTC)" value={startDate} onChange={onStartChange} />
+        <TimeField label="End time (UTC)" value={endDate} onChange={onEndChange} />
 
         {/* Horizon Slider */}
         <FieldWrap label="Forecast Horizon" icon={<Timer size={14} />}>
           <div style={styles.sliderWrap}>
             <input
               type="range"
+              aria-label="Forecast horizon in hours"
               min={0}
               max={48}
               step={1}
@@ -71,6 +43,26 @@ export default function Controls({
         </FieldWrap>
       </div>
     </div>
+  );
+}
+
+function TimeField({ label, value, onChange }) {
+  return (
+    <FieldWrap label={label} icon={<CalendarDays size={14} />}>
+      <input
+        type="datetime-local"
+        aria-label={label}
+        style={styles.dateInput}
+        value={toInput(value)}
+        min={toInput(JAN_MIN)}
+        max={toInput(JAN_MAX)}
+        step={1800}
+        onChange={(e) => {
+          const date = fromInput(e.target.value);
+          if (date >= JAN_MIN && date <= JAN_MAX) onChange(date);
+        }}
+      />
+    </FieldWrap>
   );
 }
 
@@ -120,6 +112,17 @@ const styles = {
     color: "var(--accent-wind)",
     display: "flex",
     alignItems: "center",
+  },
+  dateInput: {
+    background: "var(--bg-secondary)",
+    border: "1px solid var(--border)",
+    borderRadius: "8px",
+    color: "var(--text-primary)",
+    colorScheme: "dark",
+    fontFamily: "var(--font-mono)",
+    fontSize: "0.85rem",
+    padding: "9px 12px",
+    width: "100%",
   },
   sliderWrap: {
     display: "flex",

@@ -15,7 +15,7 @@ export default function Header() {
       </div>
       <div style={styles.badge}>
         <span style={styles.dot} />
-        Jan 2024 · BMRS Live Data
+        Jan 2024 · Elexon BMRS data
       </div>
     </header>
   );

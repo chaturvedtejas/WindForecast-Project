@@ -7,16 +7,15 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
 } from "recharts";
-import { format, parseISO } from "date-fns";
 import { Wind, AlertTriangle, Loader } from "lucide-react";
+import { label } from "../utils/stats";
 
 export default function ForecastChart({ data, loading, error, horizonHours }) {
   const chartData = useMemo(() =>
     data.map((d) => ({
       ...d,
-      label: format(parseISO(d.time), "dd/MM HH:mm"),
+      label: label(d.time),
     })),
     [data]
   );
@@ -30,7 +29,7 @@ export default function ForecastChart({ data, loading, error, horizonHours }) {
     const min = Math.min(...vals);
     const max = Math.max(...vals);
     const pad = (max - min) * 0.1;
-    return [Math.floor((min - pad) / 1000) * 1000, Math.ceil((max + pad) / 1000) * 1000];
+    return [Math.max(0, Math.floor((min - pad) / 1000) * 1000), Math.ceil((max + pad) / 1000) * 1000];
   }, [chartData]);
 
   if (loading) {
@@ -47,7 +46,7 @@ export default function ForecastChart({ data, loading, error, horizonHours }) {
     return (
       <div style={styles.stateBox}>
         <AlertTriangle size={28} color="#f87171" />
-        <p style={{ ...styles.stateText, color: "#f87171" }}>Data fetch error</p>
+        <p role="alert" style={{ ...styles.stateText, color: "#f87171" }}>Data fetch error</p>
         <p style={styles.stateSub}>{error}</p>
       </div>
     );
@@ -72,7 +71,7 @@ export default function ForecastChart({ data, loading, error, horizonHours }) {
       <div style={styles.chartHeader}>
         <div style={styles.chartTitle}>
           <span style={styles.chartTitleText}>Generation vs Forecast</span>
-          <span style={styles.chartSubtitle}>Power (MW) · Target Time End (UTC)</span>
+          <span style={styles.chartSubtitle}>Power (MW) · Time in UTC</span>
         </div>
         <div style={styles.legendRow}>
           {hasActuals && (
@@ -137,8 +136,7 @@ export default function ForecastChart({ data, loading, error, horizonHours }) {
                 dot={false}
                 activeDot={{ r: 5, fill: "var(--accent-forecast)", stroke: "var(--bg-primary)", strokeWidth: 2 }}
                 name="Forecast"
-                connectNulls={false}
-                strokeDasharray="0"
+                connectNulls // forecasts are hourly, the other line has a value every half hour
               />
             )}
           </LineChart>
