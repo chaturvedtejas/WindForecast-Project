@@ -6,7 +6,7 @@ __pycache__/
 .env
 
 # Build output
-frontend/build/
+build/
 dist/
 
 # IDE
